@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  // verificación instantánea, antes de pintar nada — evita el "flash" del panel
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuestas & preguntas · Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar">
+    <div class="sidebar-brand sidebar-brand-text-only">
+      <span class="sidebar-brand-title">Panel Administrativo</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">General</span>
+      <a class="nav-item" href="index.html">
+        <img src="assets/dashboard.png" alt="Dashboard" class="nav-icon">
+        Dashboard
+      </a>
+
+      <span class="nav-label">Gestión</span>
+      <a class="nav-item" href="usuarios.html">
+        <img src="assets/usuario.png" alt="Usuarios" class="nav-icon">
+        Usuarios
+      </a>
+      <a class="nav-item active" href="encuestas.html">
+        <img src="assets/encuesta.png" alt="Encuestas" class="nav-icon">
+        Encuestas &amp; preguntas
+      </a>
+      <a class="nav-item" href="encuestados.html">
+        <img src="assets/encuestados.png" alt="Encuestados" class="nav-icon">
+        Encuestados
+      </a>
+
+      <a class="nav-item" href="actividad.html">
+        <img src="assets/actividad.png" alt="Actividad" class="nav-icon">
+        Actividad
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-mini">
+        <div class="admin-avatar" id="sidebarAvatar">--</div>
+        <div>
+          <strong id="sidebarNombre">Cargando…</strong>
+          <span id="sidebarRol">—</span>
+        </div>
+      </div>
+      <button class="logout-btn" id="btnLogout" title="Cerrar sesión">
+        <img src="assets/cerrarsesion.png" alt="Cerrar sesión" class="nav-icon" style="width:18px;height:18px;">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" id="mobileMenuToggle" title="Menú">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+        <div>
+          <h1>Encuestas & preguntas</h1>
+          <p>Crea encuestas y configura sus preguntas</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <img src="assets/LogoSummas.png" alt="Summas" class="topbar-logo-img">
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="surveyListPanel">
+        <div class="toolbar">
+          <div class="table-search">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+            <input type="text" id="surveySearch" placeholder="Buscar encuesta por título o ID…">
+          </div>
+          <button class="btn-primary" id="btnNewSurvey">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Nueva encuesta
+          </button>
+        </div>
+
+        <div class="survey-grid" id="surveyGrid"></div>
+      </div>
+
+      <div id="surveyBuilderPanel" hidden>
+        <button class="back-btn" id="btnBackToSurveys">← Volver a encuestas</button>
+
+        <div class="builder-header card">
+          <div class="input-group">
+            <label>Título de la encuesta</label>
+            <input type="text" id="surveyTitleInput" placeholder="Ej. Satisfacción de mantenimiento vehicular">
+          </div>
+          <div class="input-group">
+            <label>Descripción</label>
+            <input type="text" id="surveyDescInput" placeholder="Breve descripción visible para el encuestado">
+          </div>
+          <div class="input-group">
+            <label>Campaña</label>
+            <select id="surveyCampaniaSelect">
+              <option value="">Sin campaña</option>
+              <option value="__nueva__">+ Nueva campaña…</option>
+            </select>
+          </div>
+          <div class="survey-id-chip">ID de encuesta: <b id="surveyIdChip">—</b></div>
+        </div>
+
+        <div class="card" id="nuevaCampaniaBox" hidden style="margin-bottom:16px;">
+          <div class="form-row">
+            <div class="input-group">
+              <label>Código de campaña</label>
+              <input type="text" id="nuevaCampaniaCodigo" placeholder="Ej. CMP-2026-08">
+            </div>
+            <div class="input-group">
+              <label>Nombre de campaña</label>
+              <input type="text" id="nuevaCampaniaNombre" placeholder="Ej. Satisfacción Q3 2026">
+            </div>
+          </div>
+          <button class="btn-secondary" id="btnCrearCampania" style="margin-top:0;">Crear campaña</button>
+        </div>
+
+        <div class="builder-layout">
+          <div class="builder-questions" id="builderQuestions"></div>
+
+          <aside class="builder-settings card">
+            <h3>Otras configuraciones</h3>
+            <label class="switch-row">
+              <span>Grabación de audio <small>(se aloja en Azure)</small></span>
+              <input type="checkbox" id="cfgAudio" checked>
+            </label>
+            <label class="switch-row">
+              <span>Geolocalización <small>obligatoria para iniciar</small></span>
+              <input type="checkbox" id="cfgGeo" checked>
+            </label>
+            <label class="switch-row">
+              <span>Adaptable a cualquier dispositivo</span>
+              <input type="checkbox" id="cfgResponsive" checked disabled>
+            </label>
+            <label class="switch-row">
+              <span>Identificar correo / fecha y hora</span>
+              <input type="checkbox" id="cfgIdentify" checked>
+            </label>
+            <label class="switch-row">
+              <span>Etiquetar audios con ID de encuesta</span>
+              <input type="checkbox" id="cfgTagAudio" checked>
+            </label>
+
+            <button class="btn-secondary" id="btnAddQuestion">+ Agregar pregunta</button>
+            <button class="btn-primary full" id="btnSaveSurvey">Guardar encuesta</button>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal small">
+    <div class="modal-head">
+      <h3>Confirmar eliminación</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage">¿Seguro que deseas eliminar este registro? Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="confirmModal">Cancelar</button>
+      <button class="btn-danger" id="btnConfirmDelete">Eliminar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/constants.js"></script>
+<script src="js/encuestas.js"></script>
+</body>
+</html>

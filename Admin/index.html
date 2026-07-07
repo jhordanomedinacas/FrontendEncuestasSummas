@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  // verificación instantánea, antes de pintar nada — evita el "flash" del panel
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar">
+    <div class="sidebar-brand sidebar-brand-text-only">
+      <span class="sidebar-brand-title">Panel Administrativo</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">General</span>
+      <a class="nav-item active" href="index.html">
+        <img src="assets/dashboard.png" alt="Dashboard" class="nav-icon">
+        Dashboard
+      </a>
+
+      <span class="nav-label">Gestión</span>
+      <a class="nav-item" href="usuarios.html">
+        <img src="assets/usuario.png" alt="Usuarios" class="nav-icon">
+        Usuarios
+      </a>
+      <a class="nav-item" href="encuestas.html">
+        <img src="assets/encuesta.png" alt="Encuestas" class="nav-icon">
+        Encuestas &amp; preguntas
+      </a>
+      <a class="nav-item" href="encuestados.html">
+        <img src="assets/encuestados.png" alt="Encuestados" class="nav-icon">
+        Encuestados
+      </a>
+
+      <a class="nav-item" href="actividad.html">
+        <img src="assets/actividad.png" alt="Actividad" class="nav-icon">
+        Actividad
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-mini">
+        <div class="admin-avatar" id="sidebarAvatar">--</div>
+        <div>
+          <strong id="sidebarNombre">Cargando…</strong>
+          <span id="sidebarRol">—</span>
+        </div>
+      </div>
+      <button class="logout-btn" id="btnLogout" title="Cerrar sesión">
+        <img src="assets/cerrarsesion.png" alt="Cerrar sesión" class="nav-icon" style="width:18px;height:18px;">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" id="mobileMenuToggle" title="Menú">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+        <div>
+          <h1>Dashboard</h1>
+          <p>Resumen general de la plataforma de encuestas</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <img src="assets/LogoSummas.png" alt="Summas" class="topbar-logo-img">
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="stat-grid">
+        <div class="stat-card grad-1">
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div>
+          <div>
+            <span class="stat-label">Encuestas activas</span>
+            <h2 class="stat-value" data-key="encuestasActivas">0</h2>
+            <span class="stat-delta">Estado: Activa</span>
+          </div>
+        </div>
+        <div class="stat-card grad-2">
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 8 1.34 8 4v2H4v-2c0-2.66 5.3-4 8-4zm0-2a4 4 0 100-8 4 4 0 000 8z"/></svg></div>
+          <div>
+            <span class="stat-label">Encuestados totales</span>
+            <h2 class="stat-value" data-key="encuestadosTotales">0</h2>
+            <span class="stat-delta">Respuestas registradas</span>
+          </div>
+        </div>
+        <div class="stat-card grad-3">
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+          <div>
+            <span class="stat-label">Usuarios del panel</span>
+            <h2 class="stat-value" data-key="usuariosActivos">0</h2>
+            <span class="stat-delta">Con acceso al panel</span>
+          </div>
+        </div>
+        <div class="stat-card grad-4">
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zm5 11a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-2.08A7 7 0 0019 12h-2z"/></svg></div>
+          <div>
+            <span class="stat-label">Audios recibidos</span>
+            <h2 class="stat-value" data-key="audiosRecibidos">0</h2>
+            <span class="stat-delta">Evidencias en Azure Blob</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-filters">
+        <select id="filtroCampania" class="select-filter">
+          <option value="">Todas las campañas</option>
+        </select>
+        <div class="rango-toggle">
+          <button class="rango-btn active" data-dias="7">Última semana</button>
+          <button class="rango-btn" data-dias="30">Último mes</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Respuestas por día</h3>
+            <span class="tag" id="chartRangoTag">Últimos 7 días</span>
+          </div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+
+        <div class="card donut-card">
+          <div class="card-head"><h3>Encuestas completadas</h3></div>
+          <div class="donut-wrap">
+            <div class="donut" id="donutChart" style="--pct:0"><span id="donutPct">—</span></div>
+            <ul class="donut-legend">
+              <li><i class="dot-accent"></i> Completado <b id="donutFinalizadas">—</b></li>
+              <li>
+                <button class="donut-legend-link" id="btnVerPendientes" title="Ver pendientes en Encuestados">
+                  <i class="dot-muted"></i> Pendiente <b id="donutPendientes">—</b> →
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card activity-card">
+          <div class="card-head"><h3>Encuestas y sus respuestas</h3></div>
+          <ul class="activity-list" id="activityList"></ul>
+        </div>
+
+        <div class="card surveys-card">
+          <div class="card-head">
+            <h3>Encuestas con más respuestas</h3>
+            <a class="link-btn" href="encuestas.html" style="text-decoration:none">Ver todas →</a>
+          </div>
+          <div id="topSurveys"></div>
+        </div>
+      </div>
+
+      <div class="card campanias-resumen-card" style="margin-top:20px;">
+        <div class="card-head">
+          <h3>Campañas</h3>
+          <span class="tag">Antigüedad y avance</span>
+        </div>
+        <div id="campaniasResumenLista"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-head">
+          <h3>Ranking de encuestadores</h3>
+          <span class="tag">% de efectividad</span>
+        </div>
+        <div class="table-card" style="border:none;box-shadow:none;overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Encuestador</th>
+                <th>Asignadas</th>
+                <th>Atendidas</th>
+                <th>Dentro de SLA 24h</th>
+                <th>Entrevistas generadas</th>
+                <th>Horas prom. 1ra atención</th>
+                <th>% Efectividad (IPE)</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody"></tbody>
+          </table>
+          <p class="empty-state" id="rankingEmpty" hidden>Aún no hay encuestadores con encuestas asignadas.</p>
+        </div>
+        <p class="field-hint" style="margin-top:10px;">
+          IPE (Índice de Productividad del Encuestador) = 50% Tasa de Atención (asignaciones con al menos 1 entrevista) + 30% Cumplimiento de SLA 24h (primera entrevista dentro de 24h desde la asignación) + 20% Score de Volumen (entrevistas generadas vs. objetivo de 20/mes).
+        </p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

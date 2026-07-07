@@ -1,0 +1,529 @@
+:root {
+    --primary-color: #0d2c4f;
+    --accent-color: #1a73e8;
+    --text-main: #202124;
+    --text-secondary: #5f6368;
+    --bg-light: #ffffff;
+    --transition-curve: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+}
+
+.main-wrapper {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- Lado Izquierdo: Formulario --- */
+.login-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 60px;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    z-index: 2;
+}
+
+.form-container {
+    max-width: 400px;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInBlur 0.8s var(--transition-curve) forwards;
+    animation-delay: 0.2s;
+}
+
+.brand-logo {
+    width: 160px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn 0.8s ease forwards;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+    font-size: 0.95rem;
+}
+
+.input-group {
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-bottom: 1.5px solid #e0e0e0;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    outline: none;
+    background: transparent;
+}
+
+.input-group input:focus {
+    border-bottom-color: var(--primary-color);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.3s, opacity 0.3s;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-login:hover:not(:disabled) {
+    background-color: #163e6e;
+    transform: translateY(-1px);
+}
+
+.btn-login:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.form-footer {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.form-footer a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+/* ══════════════════════════════════════
+   VISTA 2FA
+══════════════════════════════════════ */
+
+/* Icono candado */
+.twofa-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    color: var(--accent-color);
+}
+
+.twofa-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+/* Animación de entrada para la vista 2FA */
+#vista2FA {
+    animation: fadeInBlur 0.5s var(--transition-curve) forwards;
+}
+
+/* Casillas OTP */
+.otp-wrapper {
+    display: flex;
+    gap: clamp(4px, 2%, 10px);
+    margin-bottom: 28px;
+    width: 100%;
+}
+
+.otp-box {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0; /* fuerza que flex-basis controle el ancho */
+    aspect-ratio: 1 / 1;
+    max-height: 56px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    text-align: center;
+    font-size: clamp(1rem, 4vw, 1.4rem);
+    font-weight: 700;
+    color: var(--primary-color);
+    background: #f8f9fa;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    caret-color: transparent;
+    padding: 0;
+}
+
+.otp-box:focus {
+    border-color: var(--accent-color);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+}
+
+.otp-box.filled {
+    border-color: var(--primary-color);
+    background: #fff;
+}
+
+.otp-box.error {
+    border-color: #e74c3c;
+    background: #fff5f5;
+    animation: shake 0.4s ease;
+}
+
+/* Temporizador */
+.timer-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+#timerDisplay {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s;
+}
+
+#timerDisplay.urgente {
+    color: #e74c3c;
+}
+
+/* Alerta contraseña próxima a vencer */
+.alerta-contrasena {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: #7a5700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alerta-contrasena::before {
+    content: "⚠️";
+    flex-shrink: 0;
+}
+
+/* --- Lado Derecho --- */
+.info-section {
+    flex: 1.2;
+    position: relative;
+    background-color: #0d2c4f;
+    background-image: linear-gradient(rgba(13, 44, 79, 0.85), rgba(13, 44, 79, 0.85)), 
+                      url('Imagenes/fondo_login.jpeg');
+    background-position: 29% 15%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px;
+    color: white;
+}
+
+.info-content {
+    max-width: 500px;
+    opacity: 0;
+    transform: translateX(30px);
+    animation: fadeInRight 1s var(--transition-curve) forwards;
+    animation-delay: 0.5s;
+}
+
+.info-content h2 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    line-height: 1.1;
+}
+
+.stats {
+    display: flex;
+    gap: 40px;
+    margin: 40px 0;
+}
+
+.stat-item h3 { font-size: 2rem; }
+.stat-item p { font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; }
+
+.feature-list {
+    list-style: none;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 30px;
+}
+
+.feature-list li {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: flex-start;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.feature-list li::before {
+    content: "→";
+    margin-right: 15px;
+    color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+.tagline {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--accent-color);
+    font-style: italic;
+    font-weight: 600;
+}
+
+/* --- Animaciones --- */
+@keyframes fadeInBlur {
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes fadeInRight {
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+
+/* =============================================
+   TABLETS (768px - 1024px)
+============================================= */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .main-wrapper { flex-direction: column; }
+
+    .info-section {
+        flex: none;
+        min-height: 300px;
+        padding: 40px 40px 60px 40px;
+        justify-content: flex-end;
+        order: -1;
+        background: linear-gradient(rgba(13, 44, 79, 0.85), rgba(13, 44, 79, 0.85)), 
+                    url('../fondo_login.jpeg') 29% 15% / 180% auto no-repeat;
+    }
+
+    .info-content { max-width: 100%; }
+    .info-content h2 { font-size: 2rem; }
+    .stats { gap: 30px; margin: 20px 0; }
+    .stat-item h3 { font-size: 1.5rem; }
+    .feature-list { display: none; }
+    .tagline { bottom: 16px; font-size: 0.85rem; }
+
+    .login-section { flex: 1; padding: 50px 40px; justify-content: center; }
+    .form-container { max-width: 500px; }
+
+    .otp-box { border-radius: 8px; }
+}
+
+/* =============================================
+   MÓVIL (hasta 767px)
+============================================= */
+@media (max-width: 767px) {
+    html { background: #0d2c4f; }
+
+    body {
+        background: #0d2c4f;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .main-wrapper { flex-direction: column; width: 100%; min-height: 100vh; }
+
+    .info-section {
+        flex: none;
+        width: 100%;
+        min-height: 280px;
+        padding: 36px 28px 40px 28px;
+        justify-content: flex-end;
+        order: -1;
+        background-color: #0d2c4f;
+        background-image: linear-gradient(160deg, rgba(13,44,79,0.92) 0%, rgba(10,35,65,0.96) 100%),
+                          url('../fondo_login.jpeg');
+        background-position: center center;
+        background-size: cover;
+    }
+
+    .info-content { max-width: 100%; transform: none; animation: none; opacity: 1; }
+    .info-content h2 { font-size: 1.75rem; margin-bottom: 20px; line-height: 1.15; }
+    .stats {
+        gap: 0; margin: 0;
+        display: flex;
+        background: rgba(255,255,255,0.1);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.18);
+        backdrop-filter: blur(6px);
+    }
+    .stat-item { flex: 1; padding: 12px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.15); }
+    .stat-item:last-child { border-right: none; }
+    .stat-item h3 { font-size: 1.4rem; }
+    .stat-item p { font-size: 0.6rem; opacity: 0.75; margin-top: 3px; text-transform: uppercase; }
+    .feature-list { display: none; }
+    .tagline { bottom: 16px; font-size: 0.78rem; padding: 0 28px; }
+
+    .login-section { flex: 1; padding: 20px 20px 48px; justify-content: flex-start; align-items: stretch; background: #0d2c4f; }
+
+    .form-container {
+        max-width: 100%;
+        opacity: 1; transform: none; animation: none;
+        background: #ffffff;
+        padding: 32px 28px 36px;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.1);
+        z-index: 10;
+    }
+
+    .brand-logo { width: 110px; margin-bottom: 24px; opacity: 1; animation: none; }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { margin-bottom: 28px; font-size: 0.85rem; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { font-size: 0.7rem; }
+    .input-group input { font-size: 1rem; padding: 10px 0; }
+    .btn-login { padding: 15px 20px; font-size: 0.95rem; border-radius: 12px; margin-top: 18px; font-weight: 700; }
+    .form-footer { margin-top: 22px; font-size: 0.85rem; }
+
+    /* OTP móvil */
+    .otp-box { border-radius: 8px; }
+    .twofa-icon { width: 52px; height: 52px; border-radius: 12px; margin-bottom: 18px; }
+}
+
+@media (max-width: 380px) {
+    .info-section { min-height: 240px; padding: 24px 20px 54px 20px; }
+    .info-content h2 { font-size: 1.45rem; }
+    .form-container { padding: 26px 22px 30px; }
+    h1 { font-size: 1.3rem; }
+    .otp-box { border-radius: 6px; }
+}
+
+/* =============================================
+   PANTALLAS GRANDES (1440px+)
+============================================= */
+@media (min-width: 1440px) {
+    .login-section { padding: 80px; }
+    .form-container { max-width: 460px; }
+    h1 { font-size: 2.4rem; }
+    .info-content h2 { font-size: 3.5rem; }
+    .info-section { padding: 100px; }
+}
+
+/* ══════════════════════════════════════
+   VISTA ALERTA CONTRASEÑA POR VENCER
+══════════════════════════════════════ */
+
+.alerta-icon {
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+    color: #e65100;
+}
+
+.btn-despues {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1.5px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-despues:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+@media (max-width: 767px) {
+    .btn-despues {
+        border-radius: 12px;
+    }
+}
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 42px; /* espacio para el botón */
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--text-secondary, #888);
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.toggle-password:hover {
+    color: var(--accent-color, #1a7340);
+}
+/* Ocultar el ojo nativo del browser en campos password */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}

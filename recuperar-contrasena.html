@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d2c4f">
+    <title>Recuperar contraseña · Summas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="styleindex.css" rel="stylesheet">
+</head>
+<body>
+
+    <main class="main-wrapper">
+
+        <section class="login-section">
+            <div class="form-container">
+
+                <!-- ── PASO 1: pedir correo ── -->
+                <div id="vistaSolicitar">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+                    <h1>Recuperar<br>contraseña</h1>
+                    <p class="subtitle">Ingresa tu correo y te enviaremos un código de 6 dígitos para restablecerla.</p>
+
+                    <form id="solicitarForm">
+                        <div id="solicitarError" class="alerta-contrasena" style="display:none;"></div>
+                        <div class="input-group">
+                            <label>Correo Electrónico</label>
+                            <input type="email" id="inputCorreoRecuperar" placeholder="nombre@empresa.com" required>
+                        </div>
+                        <button type="submit" class="btn-login" id="btnSolicitar">
+                            Enviar código
+                            <span>→</span>
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        <a href="index.html">← Volver al login</a>
+                    </div>
+                </div>
+
+                <!-- ── PASO 2: código + nueva contraseña ── -->
+                <div id="vistaCodigo" style="display:none;">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+                    <h1 style="font-size:1.5rem;">Ingresa el código y<br>tu nueva contraseña</h1>
+                    <p class="subtitle" id="subtitleCorreoRecuperar">Revisa tu correo — te enviamos un código de 6 dígitos.</p>
+
+                    <form id="restablecerForm">
+                        <div id="restablecerError" class="alerta-contrasena" style="display:none;"></div>
+                        <div class="input-group">
+                            <label>Código de 6 dígitos</label>
+                            <input type="text" id="inputCodigoRecuperar" maxlength="6" inputmode="numeric" placeholder="000000" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Nueva contraseña</label>
+                            <input type="password" id="inputNuevaContrasena" placeholder="Mínimo 8 caracteres" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Confirmar contraseña</label>
+                            <input type="password" id="inputConfirmarContrasena" placeholder="Repite la contraseña" required>
+                        </div>
+                        <button type="submit" class="btn-login" id="btnRestablecer">
+                            Cambiar contraseña
+                            <span>→</span>
+                        </button>
+                    </form>
+
+                    <div class="form-footer" style="justify-content:center; gap:8px; flex-wrap:wrap;">
+                        <span style="color:var(--text-secondary);">¿No recibiste el código?</span>
+                        <a href="#" id="btnReenviarCodigo">Reenviar</a>
+                        <span style="color:#ddd;">|</span>
+                        <a href="#" id="btnVolverPaso1">Cambiar correo</a>
+                    </div>
+                </div>
+
+                <!-- ── PASO 3: éxito ── -->
+                <div id="vistaExito" style="display:none;">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+                    <h1 style="font-size:1.5rem;">Contraseña<br>actualizada</h1>
+                    <p class="subtitle">Ya puedes iniciar sesión con tu nueva contraseña.</p>
+                    <a class="btn-login" href="index.html" style="text-decoration:none;display:inline-flex;justify-content:center;align-items:center;">
+                        Ir al login
+                        <span>→</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="info-section">
+            <div class="info-content">
+                <p style="text-transform:uppercase;letter-spacing:2px;font-size:0.7rem;
+                           margin-bottom:20px;color:var(--accent-color);font-weight:700;">
+                    Excelencia en Consultorías y Auditorías
+                </p>
+                <h2>Auditorías<br>Especializadas<br>de Alto Nivel</h2>
+
+                <div class="stats">
+                    <div class="stat-item"><h3>15+</h3><p>Años de experiencia</p></div>
+                    <div class="stat-item"><h3>16+</h3><p>Marcas</p></div>
+                    <div class="stat-item"><h3>8+</h3><p>Importadores</p></div>
+                </div>
+
+                <ul class="feature-list">
+                    <li>Especialistas en el sector automotriz</li>
+                    <li>Experiencia en toda la cadena de valor (fábrica, importador, concesionario)</li>
+                    <li>Compromiso basado en nuestro código de ética</li>
+                </ul>
+            </div>
+            <p class="tagline">"Ser más para servir mejor"</p>
+        </section>
+
+    </main>
+
+    <script>
+        document.querySelectorAll('.input-group').forEach((el, index) => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(10px)";
+            setTimeout(() => {
+                el.style.transition = "all 0.6s ease";
+                el.style.opacity = "1";
+                el.style.transform = "translateY(0)";
+            }, 400 + (index * 150));
+        });
+    </script>
+
+    <script src="api.js"></script>
+    <script src="recuperar.js"></script>
+</body>
+</html>

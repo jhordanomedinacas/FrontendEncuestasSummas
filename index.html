@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../../Summas.png">
+    <meta name="theme-color" content="#0d2c4f">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Summas | Portal Corporativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="styleindex.css" rel="stylesheet">      
+     
+</head>
+<body>
+
+    <main class="main-wrapper">
+
+        <!-- ══════════════════════════════════════
+             LADO IZQUIERDO — contenedor de vistas
+        ══════════════════════════════════════ -->
+        <section class="login-section">
+            <div class="form-container">
+
+                <!-- ── VISTA 1: Formulario de login ── -->
+                <div id="vistaLogin">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+                    <h1>Gestion De Encuestas<br>Summas (GES)</h1>
+                    <p class="subtitle">Inicie sesión para acceder a la plataforma.</p>
+
+                    <form id="loginForm">
+                        <div id="loginError" class="alerta-contrasena" style="display:none;"></div>
+                        <div class="input-group">
+                            <label>Correo Electrónico</label>
+                            <input type="email" id="inputCorreo" placeholder="nombre@empresa.com" required>
+                        </div>
+                        <div class="input-group">
+    <label>Contraseña</label>
+    <div class="password-wrapper">
+        <input type="password" id="inputContrasena" placeholder="••••••••" required>
+        <button type="button" id="togglePassword" class="toggle-password" aria-label="Mostrar contraseña">
+    <svg id="iconoOjo" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+      viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8 a18.45 18.45 0 0 1 5.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8 a18.5 18.5 0 0 1-2.16 3.19"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+    </svg>
+</button>
+    </div>
+</div>
+                        <button type="submit" class="btn-login" id="btnLogin">
+                            Iniciar Sesión
+                            <span>→</span>
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        <a href="recuperar-contrasena.html">¿Olvidó su contraseña?</a>
+                    </div>
+                </div>
+
+                <!-- ── VISTA 2: Verificación 2FA ── -->
+                <div id="vista2FA" style="display:none;">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+
+                    <div class="twofa-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="11" width="14" height="10" rx="2"/>
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </div>
+
+                    <h1 style="font-size:1.6rem;">Verificación<br>de dos pasos</h1>
+                    <p class="subtitle" id="subtitleCorreo">
+                        Ingrese el código de 6 dígitos enviado a su correo.
+                    </p>
+
+                    <!-- Casillas OTP -->
+                    <div class="otp-wrapper" id="otpWrapper">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" autocomplete="off">
+                    </div>
+
+                    <!-- Temporizador -->
+                    <div class="timer-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span id="timerDisplay">5:00</span>
+                        <span id="timerLabel">restantes</span>
+                    </div>
+
+                    <!-- Mensaje alerta contraseña (si aplica) -->
+                    <div id="alertaContrasena" class="alerta-contrasena" style="display:none;"></div>
+
+                    <button class="btn-login" id="btnVerificar" disabled>
+                        Verificar código
+                        <span>→</span>
+                    </button>
+
+                    <div class="form-footer" style="justify-content:center; gap:8px; flex-wrap:wrap;">
+                        <span style="color:var(--text-secondary);">¿No recibiste el código?</span>
+                        <a href="#" id="btnReenviar">Reenviar</a>
+                        <span style="color:#ddd;">|</span>
+                        <a href="#" id="btnVolver">Volver al login</a>
+                    </div>
+
+                <!-- ── VISTA 3: Alerta contraseña próxima a vencer ── -->
+                <div id="vistaAlertaContrasena" style="display:none;">
+                    <img src="Imagenes/LogoSummas.png" alt="Summas" class="brand-logo">
+
+                    <div class="twofa-icon alerta-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+
+                    <h1 style="font-size:1.6rem;">Contraseña<br>por vencer</h1>
+                    <p class="subtitle" id="subtitleAlerta">
+                        Tu contraseña vence pronto. Te recomendamos cambiarla ahora.
+                    </p>
+
+                    <button class="btn-login" id="btnCambiarAhora">
+                        Cambiar contraseña ahora
+                        <span>→</span>
+                    </button>
+
+                    <button class="btn-despues" id="btnCambiarDespues">
+                        Continuar después
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════
+             LADO DERECHO — Panel informativo
+        ══════════════════════════════════════ -->
+        <section class="info-section">
+            <div class="info-content">
+                <p style="text-transform:uppercase;letter-spacing:2px;font-size:0.7rem;
+                           margin-bottom:20px;color:var(--accent-color);font-weight:700;">
+                    Excelencia en Consultorías y Auditorías
+                </p>
+                <h2>Auditorías<br>Especializadas<br>de Alto Nivel</h2>
+
+                <div class="stats">
+                    <div class="stat-item"><h3>15+</h3><p>Años de experiencia</p></div>
+                    <div class="stat-item"><h3>16+</h3><p>Marcas</p></div>
+                    <div class="stat-item"><h3>8+</h3><p>Importadores</p></div>
+                </div>
+
+                <ul class="feature-list">
+                    <li>Especialistas en el sector automotriz</li>
+                    <li>Experiencia en toda la cadena de valor (fábrica, importador, concesionario)</li>
+                    <li>Compromiso basado en nuestro código de ética</li>
+                </ul>
+            </div>
+            <p class="tagline">"Ser más para servir mejor"</p>
+        </section>
+
+    </main>
+
+    <script>
+        // Animación entrada inputs
+        document.querySelectorAll('.input-group').forEach((el, index) => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(10px)";
+            setTimeout(() => {
+                el.style.transition = "all 0.6s ease";
+                el.style.opacity = "1";
+                el.style.transform = "translateY(0)";
+            }, 400 + (index * 150));
+        });
+    </script>
+    
+    <script src="api.js"></script>
+    <script src="session.js"></script>
+    <script src="scriptindex.js"></script>
+</body>
+</html>

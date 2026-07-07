@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responder encuesta · Summas PAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="asesor-body">
+
+<header class="asesor-topbar">
+  <div class="asesor-brand">
+    <img src="../Admin/assets/LogoSummas.png" alt="Summas" class="asesor-logo">
+  </div>
+  <div class="asesor-user">
+    <button class="btn-ghost" id="btnSalir">← Salir</button>
+  </div>
+</header>
+
+<main class="asesor-content asesor-content-narrow">
+
+  <!-- ===== PANTALLA 0: datos de la persona a encuestar ===== -->
+  <section id="datosScreen" class="gate-screen">
+    <h1 id="datosTitulo">Cargando encuesta…</h1>
+    <p class="muted-text" id="datosDescripcion"></p>
+
+    <div class="input-group" style="text-align:left;">
+      <label>Nombre completo del encuestado</label>
+      <input type="text" id="inputNombreEncuestado" placeholder="Ej. María Pérez">
+    </div>
+    <div class="input-group" style="text-align:left;">
+      <label>DNI del encuestado</label>
+      <input type="text" id="inputDniEncuestado" placeholder="Ej. 12345678" maxlength="15">
+    </div>
+
+    <div class="auth-error" id="datosError"></div>
+
+    <button class="btn-primary full" id="btnContinuarDatos">Continuar</button>
+    <p class="field-hint" style="text-align:center;margin-top:10px;">
+      Este formulario puede usarse para entrevistar a varias personas, una tras otra.
+    </p>
+  </section>
+
+  <!-- ===== PANTALLA 1: permisos obligatorios (hard constraints), por persona ===== -->
+  <section id="gateScreen" class="gate-screen" hidden>
+    <h1 id="gateTitulo">Cargando encuesta…</h1>
+    <p class="muted-text" id="gateDescripcion"></p>
+
+    <div class="gate-checklist">
+      <div class="gate-item" id="gateGeo">
+        <div class="gate-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg></div>
+        <div class="gate-item-text">
+          <strong>Ubicación (GPS)</strong>
+          <span id="gateGeoEstado">Pendiente</span>
+        </div>
+      </div>
+      <div class="gate-item" id="gateAudio">
+        <div class="gate-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-2.08A7 7 0 0019 11h-2z"/></svg></div>
+        <div class="gate-item-text">
+          <strong>Micrófono</strong>
+          <span id="gateAudioEstado">Pendiente</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-error" id="gateError"></div>
+
+    <button class="btn-primary full" id="btnSolicitarPermisos">Dar permisos y comenzar</button>
+    <p class="field-hint" style="text-align:center;margin-top:10px;">
+      Esta encuesta requiere acceso a tu ubicación y micrófono durante todo el llenado. Si los rechazas, no podrás continuar.
+    </p>
+  </section>
+
+  <!-- ===== PANTALLA 2: asistente de preguntas ===== -->
+  <section id="wizardScreen" class="wizard-screen" hidden>
+    <div class="wizard-progress">
+      <div class="wizard-progress-bar"><div class="wizard-progress-fill" id="progressFill"></div></div>
+      <span id="progressLabel">Pregunta 1 de 1</span>
+    </div>
+
+    <div class="card" id="preguntaCard"></div>
+
+    <div class="wizard-nav">
+      <button class="btn-ghost" id="btnAnterior">← Anterior</button>
+      <button class="btn-primary" id="btnSiguiente">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- ===== PANTALLA 3: enviando ===== -->
+  <section id="enviandoScreen" class="gate-screen" hidden>
+    <h1>Enviando la entrevista…</h1>
+    <p class="muted-text">No cierres esta ventana.</p>
+  </section>
+
+  <!-- ===== PANTALLA 4: éxito — elegir otra persona o terminar ===== -->
+  <section id="exitoScreen" class="gate-screen" hidden>
+    <div class="gate-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
+    <h1>¡Entrevista enviada!</h1>
+    <p class="muted-text">La respuesta de <strong id="exitoNombrePersona"></strong> quedó registrada correctamente.</p>
+
+    <button class="btn-primary full" id="btnOtraPersona">Encuestar a otra persona</button>
+    <button class="btn-ghost full" id="btnTerminarCampania" style="margin-top:10px;">Terminar y volver a mis encuestas</button>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/responder.js"></script>
+</body>
+</html>

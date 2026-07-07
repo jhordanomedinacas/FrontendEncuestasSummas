@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis encuestas · Summas PAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="asesor-body">
+
+<header class="asesor-topbar">
+  <div class="asesor-brand">
+    <img src="../Admin/assets/LogoSummas.png" alt="Summas" class="asesor-logo">
+  </div>
+  <div class="asesor-user">
+    <div>
+      <strong id="sidebarNombre">Cargando…</strong>
+      <span id="sidebarRol"></span>
+    </div>
+    <div class="admin-avatar small" id="sidebarAvatar">--</div>
+    <button class="logout-btn" id="btnLogout" title="Cerrar sesión">
+      <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="asesor-content">
+  <h1>Mis encuestas</h1>
+  <p class="muted-text" style="margin-bottom:20px;">Encuestas asignadas a ti. Toca una para comenzar.</p>
+
+  <div id="listaAsignaciones" class="asesor-grid"></div>
+  <p class="muted-text" id="sinAsignaciones" hidden>No tienes encuestas asignadas por el momento.</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/asignaciones.js"></script>
+</body>
+</html>

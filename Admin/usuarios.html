@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  // verificación instantánea, antes de pintar nada — evita el "flash" del panel
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usuarios · Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar">
+    <div class="sidebar-brand sidebar-brand-text-only">
+      <span class="sidebar-brand-title">Panel Administrativo</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">General</span>
+      <a class="nav-item" href="index.html">
+        <img src="assets/dashboard.png" alt="Dashboard" class="nav-icon">
+        Dashboard
+      </a>
+
+      <span class="nav-label">Gestión</span>
+      <a class="nav-item active" href="usuarios.html">
+        <img src="assets/usuario.png" alt="Usuarios" class="nav-icon">
+        Usuarios
+      </a>
+      <a class="nav-item" href="encuestas.html">
+        <img src="assets/encuesta.png" alt="Encuestas" class="nav-icon">
+        Encuestas &amp; preguntas
+      </a>
+      <a class="nav-item" href="encuestados.html">
+        <img src="assets/encuestados.png" alt="Encuestados" class="nav-icon">
+        Encuestados
+      </a>
+
+      <a class="nav-item" href="actividad.html">
+        <img src="assets/actividad.png" alt="Actividad" class="nav-icon">
+        Actividad
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-mini">
+        <div class="admin-avatar" id="sidebarAvatar">--</div>
+        <div>
+          <strong id="sidebarNombre">Cargando…</strong>
+          <span id="sidebarRol">—</span>
+        </div>
+      </div>
+      <button class="logout-btn" id="btnLogout" title="Cerrar sesión">
+        <img src="assets/cerrarsesion.png" alt="Cerrar sesión" class="nav-icon" style="width:18px;height:18px;">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" id="mobileMenuToggle" title="Menú">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+        <div>
+          <h1>Usuarios</h1>
+          <p>Administra las cuentas con acceso al panel</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <img src="assets/LogoSummas.png" alt="Summas" class="topbar-logo-img">
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="toolbar">
+        <div class="table-search">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+          <input type="text" id="userSearch" placeholder="Buscar usuario por nombre o correo…">
+        </div>
+        <button class="btn-primary" id="btnNewUser">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Nuevo usuario
+        </button>
+      </div>
+
+      <div class="card table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Último acceso</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+        <p class="empty-state" id="usersEmpty" hidden>No se encontraron usuarios con ese criterio.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="userModalTitle">Nuevo usuario</h3>
+      <button class="modal-close" data-close="userModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="userId">
+      <div class="input-group">
+        <label>Nombre completo</label>
+        <input type="text" id="userName" placeholder="Ej. Carlos Medina">
+      </div>
+      <div class="input-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="userEmail" placeholder="correo@empresa.com">
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>Rol</label>
+          <select id="userRole">
+            <option>Administrador</option>
+            <option>Supervisor</option>
+            <option>Encuestador</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Estado</label>
+          <select id="userStatus">
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Contraseña temporal</label>
+        <input type="text" id="userPassword" placeholder="Se enviará por correo al usuario">
+      </div>
+
+      <div class="input-group" id="userEncuestasGroup" hidden>
+        <label>Encuestas asignadas</label>
+        <div id="userEncuestasLista" class="checklist-encuestas">
+          <p class="muted-text" style="font-size:0.8rem;">Cargando encuestas…</p>
+        </div>
+      </div>
+
+      <div class="input-group" id="userVistasGroup" hidden>
+        <label>Vistas que puede ver este Supervisor</label>
+        <div class="checklist-encuestas">
+          <label class="checklist-item">
+            <input type="checkbox" data-vista="dashboard" id="vistaDashboard">
+            <span>Dashboard</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox" data-vista="encuestas" id="vistaEncuestas">
+            <span>Encuestas & preguntas</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox" data-vista="encuestados" id="vistaEncuestados">
+            <span>Encuestados</span>
+          </label>
+          <label class="checklist-item">
+            <input type="checkbox" data-vista="actividad" id="vistaActividad">
+            <span>Actividad</span>
+          </label>
+        </div>
+        <p class="field-hint">Solo tú (Administrador) puedes cambiar esto — el Supervisor no puede modificar sus propios permisos.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="userModal">Cancelar</button>
+      <button class="btn-primary" id="btnSaveUser">Guardar usuario</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal small">
+    <div class="modal-head">
+      <h3>Confirmar eliminación</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage">¿Seguro que deseas eliminar este registro? Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="confirmModal">Cancelar</button>
+      <button class="btn-danger" id="btnConfirmDelete">Eliminar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/usuarios.js"></script>
+</body>
+</html>

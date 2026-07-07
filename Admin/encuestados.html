@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+  // verificación instantánea, antes de pintar nada — evita el "flash" del panel
+  if (!localStorage.getItem("panel_auth_token")) {
+    window.location.replace("../index.html");
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuestados · Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar">
+    <div class="sidebar-brand sidebar-brand-text-only">
+      <span class="sidebar-brand-title">Panel Administrativo</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">General</span>
+      <a class="nav-item" href="index.html">
+        <img src="assets/dashboard.png" alt="Dashboard" class="nav-icon">
+        Dashboard
+      </a>
+
+      <span class="nav-label">Gestión</span>
+      <a class="nav-item" href="usuarios.html">
+        <img src="assets/usuario.png" alt="Usuarios" class="nav-icon">
+        Usuarios
+      </a>
+      <a class="nav-item" href="encuestas.html">
+        <img src="assets/encuesta.png" alt="Encuestas" class="nav-icon">
+        Encuestas &amp; preguntas
+      </a>
+      <a class="nav-item active" href="encuestados.html">
+        <img src="assets/encuestados.png" alt="Encuestados" class="nav-icon">
+        Encuestados
+      </a>
+
+      <a class="nav-item" href="actividad.html">
+        <img src="assets/actividad.png" alt="Actividad" class="nav-icon">
+        Actividad
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-mini">
+        <div class="admin-avatar" id="sidebarAvatar">--</div>
+        <div>
+          <strong id="sidebarNombre">Cargando…</strong>
+          <span id="sidebarRol">—</span>
+        </div>
+      </div>
+      <button class="logout-btn" id="btnLogout" title="Cerrar sesión">
+        <img src="assets/cerrarsesion.png" alt="Cerrar sesión" class="nav-icon" style="width:18px;height:18px;">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" id="mobileMenuToggle" title="Menú">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+        <div>
+          <h1>Encuestados</h1>
+          <p>Consulta y gestiona las respuestas recibidas</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <img src="assets/LogoSummas.png" alt="Summas" class="topbar-logo-img">
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="vista-tabs">
+        <button class="vista-tab active" data-vista="respuestas">Respuestas recibidas</button>
+        <button class="vista-tab" data-vista="pendientes">Pendientes</button>
+      </div>
+
+      <div id="vistaRespuestas">
+        <div class="toolbar">
+          <div class="table-search">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+            <input type="text" id="respSearch" placeholder="Buscar por ID de encuesta, correo o ubicación…">
+          </div>
+          <select id="respSurveyFilter" class="select-filter">
+            <option value="">Todas las encuestas</option>
+          </select>
+        </div>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Encuesta</th>
+                <th>Encuestado</th>
+                <th>Asesor</th>
+                <th>Fecha / Hora</th>
+                <th>Ubicación</th>
+                <th>Audio</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="respTableBody"></tbody>
+          </table>
+          <p class="empty-state" id="respEmpty" hidden>No se encontraron encuestados con ese criterio.</p>
+        </div>
+      </div>
+
+      <div id="vistaPendientes" hidden>
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Encuesta</th>
+                <th>Encuesta</th>
+                <th>Asesor asignado</th>
+                <th>Correo del asesor</th>
+                <th>Fecha de asignación</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="pendientesTableBody"></tbody>
+          </table>
+          <p class="empty-state" id="pendientesEmpty" hidden>No hay asignaciones pendientes por el momento.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="respModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Detalle del encuestado</h3>
+      <button class="modal-close" data-close="respModal">&times;</button>
+    </div>
+    <div class="modal-body" id="respModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="respModal">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal small">
+    <div class="modal-head">
+      <h3>Confirmar eliminación</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage">¿Seguro que deseas eliminar este registro? Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="confirmModal">Cancelar</button>
+      <button class="btn-danger" id="btnConfirmDelete">Eliminar</button>
+    </div>
+  </div>
+</div>
+<div class="audio-player-bar" id="audioPlayerBar" hidden>
+  <span id="audioPlayerLabel">Reproduciendo…</span>
+  <audio id="reproductorAudio" controls></audio>
+  <button class="modal-close" id="btnCerrarReproductor" title="Cerrar">&times;</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/common.js"></script>
+<script src="js/encuestados.js"></script>
+</body>
+</html>
