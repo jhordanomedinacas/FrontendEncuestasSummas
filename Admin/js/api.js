@@ -37,10 +37,19 @@ function cerrarSesion() {
    se vea legible en el detalle de "Actividad". */
 async function solicitarGeolocalizacionParaAuditoria() {
   const posicion = await new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve(null);
+    if (!navigator.geolocation) {
+      console.warn("[auditoría] Geolocalización no soportada por este navegador.");
+      return resolve(null);
+    }
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => resolve(null), // negó el permiso o falló — seguimos sin bloquear
+      (err) => {
+        // negó el permiso o falló — seguimos sin bloquear, pero avisamos en consola
+        // (código 1 = PERMISSION_DENIED: revisa el ícono del candado en la barra de
+        // direcciones → Ubicación → Permitir, y recarga la página)
+        console.warn(`[auditoría] No se pudo obtener geolocalización (código ${err.code}): ${err.message}`);
+        resolve(null);
+      },
       { timeout: 6000 }
     );
   });
