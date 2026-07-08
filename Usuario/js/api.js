@@ -110,6 +110,7 @@ const DashboardAPI = {
 /* ---------- Asignaciones (encuestas asignadas a un asesor) ---------- */
 const AsignacionesAPI = {
   misEncuestas: () => apiFetch("/asignaciones/mis-encuestas"),
+  misEstadisticas: () => apiFetch("/asignaciones/mis-estadisticas"),
   iniciar: (asignacionId) => apiFetch(`/asignaciones/${asignacionId}/iniciar`, { method: "PUT" }),
   finalizar: (asignacionId) => apiFetch(`/asignaciones/${asignacionId}/finalizar`, { method: "PUT" }),
   asignarMasivo: (payload) => apiFetch("/asignaciones/masiva", { method: "POST", body: payload }),

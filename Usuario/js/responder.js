@@ -216,7 +216,12 @@ async function resolverUbicacionTexto(lat, lng) {
 
 async function solicitarMicrofono() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const opciones = MediaRecorder.isTypeSupported("audio/webm") ? { mimeType: "audio/webm" } : {};
+  // Bitrate fijo y bajo (32kbps) — de sobra para voz clara, pero reduce
+  // el archivo ~4x frente al valor por defecto del navegador. Crítico en
+  // campo con subida móvil típica de ~3 Mbps (dato OSIPTEL, abril 2026).
+  const opciones = MediaRecorder.isTypeSupported("audio/webm")
+    ? { mimeType: "audio/webm", audioBitsPerSecond: 32000 }
+    : { audioBitsPerSecond: 32000 };
   mediaRecorder = new MediaRecorder(stream, opciones);
   audioChunks = [];
   mediaRecorder.ondataavailable = (e) => {
@@ -342,6 +347,41 @@ function mezclar(arr) {
   return arr;
 }
 
+/**
+ * Comprime imágenes en el propio celular ANTES de subirlas (reduce
+ * ~10-20MB de una foto de cámara a unos cientos de KB). Crítico en
+ * campo: con ~3 Mbps de subida promedio (OSIPTEL abril 2026), una
+ * foto sin comprimir puede tardar más de un minuto en subir.
+ * PDFs y otros archivos no-imagen se dejan intactos.
+ */
+async function comprimirImagenSiAplica(file) {
+  if (!file.type.startsWith("image/")) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const MAX_DIM = 1600;
+    let { width, height } = bitmap;
+    if (width > MAX_DIM || height > MAX_DIM) {
+      const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+      width = Math.round(width * ratio);
+      height = Math.round(height * ratio);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.75));
+    if (!blob) return file; // si el navegador no puede, seguimos con el original — nunca bloqueamos
+
+    const nombreComprimido = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([blob], nombreComprimido, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 function bindInputsPregunta(p) {
   const guardarTexto = () => {
     const el = document.getElementById("respuestaInput");
@@ -351,8 +391,8 @@ function bindInputsPregunta(p) {
   if (p.RequiereEvidencia) {
     const evidenciaInput = document.getElementById("evidenciaInput");
     if (evidenciaInput) {
-      evidenciaInput.addEventListener("change", (e) => {
-        const archivo = e.target.files[0];
+      evidenciaInput.addEventListener("change", async (e) => {
+        let archivo = e.target.files[0];
         const errorEl = document.getElementById("evidenciaError");
         errorEl.classList.remove("show");
 
@@ -360,6 +400,9 @@ function bindInputsPregunta(p) {
           delete evidenciaParaSubir[p.PreguntaId];
           return;
         }
+
+        archivo = await comprimirImagenSiAplica(archivo);
+
         const MAX_EVIDENCIA_BYTES = 60 * 1024 * 1024;
         if (archivo.size > MAX_EVIDENCIA_BYTES) {
           errorEl.textContent = "La foto pesa más de 60MB. Elige una más liviana.";
@@ -390,8 +433,8 @@ function bindInputsPregunta(p) {
   }
 
   if (p.Tipo === "archivo") {
-    document.getElementById("respuestaInput").addEventListener("change", (e) => {
-      const archivos = Array.from(e.target.files || []);
+    document.getElementById("respuestaInput").addEventListener("change", async (e) => {
+      let archivos = Array.from(e.target.files || []);
       const errorEl = document.getElementById("archivoError");
       errorEl.classList.remove("show");
 
@@ -404,6 +447,7 @@ function bindInputsPregunta(p) {
       const extPermitidas = (p.config.allowedExtensions || "pdf,jpg,png").split(",").map((x) => x.trim().toLowerCase());
       const maxBytes = (p.config.maxFileSizeMB || 10) * 1024 * 1024;
 
+      // 1) validar extensión del archivo ORIGINAL, antes de comprimir
       for (const archivo of archivos) {
         const extArchivo = archivo.name.split(".").pop().toLowerCase();
         if (!extPermitidas.includes(extArchivo)) {
@@ -414,6 +458,13 @@ function bindInputsPregunta(p) {
           delete archivosParaSubir[p.PreguntaId];
           return;
         }
+      }
+
+      // 2) comprimir imágenes — reduce tiempo de subida en campo (PDFs quedan igual)
+      archivos = await Promise.all(archivos.map((a) => comprimirImagenSiAplica(a)));
+
+      // 3) validar el tamaño YA comprimido
+      for (const archivo of archivos) {
         if (archivo.size > maxBytes) {
           errorEl.textContent = `"${archivo.name}" pesa más de ${p.config.maxFileSizeMB || 10}MB.`;
           errorEl.classList.add("show");

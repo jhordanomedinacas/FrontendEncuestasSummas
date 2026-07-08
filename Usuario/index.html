@@ -8,6 +8,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <title>Mis encuestas · Summas PAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,11 +33,47 @@
 </header>
 
 <main class="asesor-content">
-  <h1>Mis encuestas</h1>
-  <p class="muted-text" style="margin-bottom:20px;">Encuestas asignadas a ti. Toca una para comenzar.</p>
 
-  <div id="listaAsignaciones" class="asesor-grid"></div>
-  <p class="muted-text" id="sinAsignaciones" hidden>No tienes encuestas asignadas por el momento.</p>
+  <div class="frase-banner" id="fraseBanner">
+    <span class="frase-icono">☀️</span>
+    <p id="fraseDelDia">Cargando tu mensaje del día…</p>
+  </div>
+
+  <div class="stats-encuestador">
+    <div class="stat-mini-card">
+      <span class="stat-mini-label">Este mes</span>
+      <strong class="stat-mini-value" id="statMesActual">—</strong>
+      <span class="stat-mini-sub">encuestas realizadas</span>
+    </div>
+    <div class="stat-mini-card">
+      <span class="stat-mini-label">Avance general</span>
+      <strong class="stat-mini-value" id="statAvance">—</strong>
+      <span class="stat-mini-sub">de tus asignaciones ya en marcha</span>
+    </div>
+    <div class="stat-mini-card">
+      <span class="stat-mini-label">Asignadas activas</span>
+      <strong class="stat-mini-value" id="statAsignadas">—</strong>
+      <span class="stat-mini-sub">formularios a tu cargo</span>
+    </div>
+  </div>
+
+  <div class="asesor-tabs">
+    <button class="asesor-tab active" data-tab="asignadas">Mis encuestas asignadas</button>
+    <button class="asesor-tab" data-tab="trabajadas">Encuestas trabajadas</button>
+  </div>
+
+  <div id="panelAsignadas">
+    <p class="muted-text" style="margin-bottom:20px;">Encuestas asignadas a ti. Toca una para comenzar.</p>
+    <div id="listaAsignaciones" class="asesor-grid"></div>
+    <p class="muted-text" id="sinAsignaciones" hidden>No tienes encuestas asignadas por el momento.</p>
+  </div>
+
+  <div id="panelTrabajadas" hidden>
+    <p class="muted-text" style="margin-bottom:20px;">Tus entrevistas realizadas en los últimos 3 meses.</p>
+    <div id="listaMeses" class="meses-trabajados"></div>
+    <p class="muted-text" id="sinTrabajadas" hidden>Todavía no has completado ninguna entrevista.</p>
+  </div>
+
 </main>
 
 <div class="toast" id="toast"></div>
@@ -44,6 +81,7 @@
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
 <script src="js/common.js"></script>
+<script src="js/frases.js"></script>
 <script src="js/asignaciones.js"></script>
 </body>
 </html>

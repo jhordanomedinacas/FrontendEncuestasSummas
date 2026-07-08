@@ -934,7 +934,64 @@ svg { width: 20px; height: 20px; fill: currentColor; }
 .encuesta-card h3 { font-size: 1rem; color: var(--primary-color); font-weight: 700; }
 .encuesta-card p { font-size: 0.82rem; color: var(--text-secondary); flex: 1; }
 .encuesta-card-requisitos { display: flex; gap: 8px; flex-wrap: wrap; }
-.req-chip { font-size: 0.7rem; background: var(--bg-app); color: var(--text-secondary); padding: 4px 8px; border-radius: 999px; }
+.req-chip {
+    font-size: 0.7rem; background: var(--bg-app); color: var(--text-secondary);
+    padding: 4px 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px;
+}
+.req-chip img { width: 13px; height: 13px; object-fit: contain; }
+
+/* ---- frase motivacional del día ---- */
+.frase-banner {
+    background: var(--gradient-brand);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+}
+.frase-icono { font-size: 1.4rem; flex-shrink: 0; }
+.frase-banner p { color: #fff; font-size: 0.92rem; font-weight: 600; margin: 0; line-height: 1.4; }
+
+/* ---- tarjetas de estadísticas del encuestador ---- */
+.stats-encuestador {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 22px;
+}
+.stat-mini-card {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: var(--radius-md); padding: 16px; text-align: center;
+}
+.stat-mini-label { display: block; font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+.stat-mini-value { display: block; font-size: 1.6rem; font-weight: 800; color: var(--primary-color); margin: 4px 0; }
+.stat-mini-sub { font-size: 0.72rem; color: var(--text-secondary); }
+
+/* ---- pestañas ---- */
+.asesor-tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); }
+.asesor-tab {
+    background: none; border: none; padding: 10px 16px;
+    font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.asesor-tab.active { color: var(--primary-color); border-bottom-color: var(--accent-color); }
+
+/* ---- encuestas trabajadas (desglose por mes) ---- */
+.meses-trabajados { display: flex; flex-direction: column; gap: 14px; }
+.mes-trabajado-row {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: var(--radius-md); padding: 14px 16px;
+}
+.mes-trabajado-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; }
+.mes-trabajado-label strong { color: var(--primary-color); }
+.mes-trabajado-label span { color: var(--text-secondary); }
+.mes-trabajado-bar { height: 8px; background: var(--border-color); border-radius: 999px; overflow: hidden; }
+.mes-trabajado-fill { height: 100%; background: var(--gradient-brand); }
+
+@media (max-width: 640px) {
+    .stats-encuestador { grid-template-columns: 1fr; }
+    .frase-banner { padding: 14px 16px; }
+    .frase-banner p { font-size: 0.85rem; }
+}
 
 /* pantalla de permisos obligatorios */
 .gate-screen {
