@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("respSearch").addEventListener("input", renderRespondents);
   document.getElementById("respSurveyFilter").addEventListener("change", () => cargarEvidencias());
+  document.getElementById("btnExportarExcel").addEventListener("click", exportarExcel);
   document.getElementById("btnCerrarReproductor").addEventListener("click", () => {
     const player = document.getElementById("reproductorAudio");
     player.pause();
@@ -60,6 +61,23 @@ async function cargarPendientes() {
       .join("");
   } catch (err) {
     showToast(err.message);
+  }
+}
+
+async function exportarExcel() {
+  const btn = document.getElementById("btnExportarExcel");
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Generando…";
+  try {
+    const encuestaId = document.getElementById("respSurveyFilter").value;
+    await EvidenciasAPI.exportarExcel(encuestaId || undefined);
+    showToast("Excel descargado");
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
   }
 }
 
@@ -120,6 +138,7 @@ function renderRespondents() {
           : `<span class="muted-text" style="font-size:0.78rem">Sin audio</span>`
       }${r.TotalAdjuntos > 0 ? ` <span class="tag" title="Archivos adjuntos">${r.TotalAdjuntos} ${iconPaperclip()}</span>` : ""}</td>
       <td><span class="badge ${r.Estado === "Completada" ? "ok" : "pending"}">${r.Estado}</span></td>
+      <td>${badgeAuditoria(r.EstadoAuditoria)}</td>
       <td>
         <div class="row-actions">
           <button data-view-resp="${r.RespuestaEncuestaId}" title="Ver detalle">${iconEye()}</button>
@@ -148,6 +167,12 @@ function renderRespondents() {
       });
     })
   );
+}
+
+function badgeAuditoria(estado) {
+  if (!estado) return `<span class="badge info">Sin calificar</span>`;
+  const clase = estado === "Efectiva" ? "ok" : estado === "No efectiva" ? "off" : "pending";
+  return `<span class="badge ${clase}">${estado}</span>`;
 }
 
 async function reproducirAudio(respuestaId) {
@@ -220,9 +245,39 @@ async function openRespModal(respuestaId) {
       <div class="detail-row"><span>Distrito</span><span>${r.Distrito || "—"}</span></div>
       <div class="detail-row"><span>Coordenadas</span><span>${r.UbicacionLat ?? "—"}, ${r.UbicacionLng ?? "—"}</span></div>
       <div class="detail-row"><span>Estado</span><span>${r.Estado}</span></div>
+
+      <h4 style="margin:14px 0 6px;font-size:0.85rem;color:var(--primary-color)">Calificación de la entrevista</h4>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <select id="selectEstadoAuditoria" style="flex:1;padding:8px;border:1px solid var(--border-color);border-radius:6px;">
+          <option value="">Sin calificar</option>
+          <option value="Efectiva" ${r.EstadoAuditoria === "Efectiva" ? "selected" : ""}>Efectiva</option>
+          <option value="No efectiva" ${r.EstadoAuditoria === "No efectiva" ? "selected" : ""}>No efectiva</option>
+          <option value="Fuera de cuota" ${r.EstadoAuditoria === "Fuera de cuota" ? "selected" : ""}>Fuera de cuota</option>
+          <option value="No verificada" ${r.EstadoAuditoria === "No verificada" ? "selected" : ""}>No verificada</option>
+        </select>
+        <button class="btn-primary" id="btnGuardarAuditoria" style="margin-top:0;">Guardar</button>
+      </div>
+
       ${detallesHtml ? `<h4 style="margin:14px 0 6px;font-size:0.85rem;color:var(--primary-color)">Respuestas</h4>${detallesHtml}` : ""}
       ${evidenciasHtml ? `<h4 style="margin:14px 0 6px;font-size:0.85rem;color:var(--primary-color)">Evidencias</h4>${evidenciasHtml}` : ""}
     `;
+
+    document.getElementById("btnGuardarAuditoria").addEventListener("click", async () => {
+      const estado = document.getElementById("selectEstadoAuditoria").value;
+      if (!estado) {
+        showToast("Selecciona una calificación.");
+        return;
+      }
+      try {
+        await EvidenciasAPI.actualizarEstadoAuditoria(respuestaId, estado);
+        showToast("Calificación guardada");
+        closeModal("respModal");
+        cargarEvidencias();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
     openModal("respModal");
   } catch (err) {
     showToast(err.message);

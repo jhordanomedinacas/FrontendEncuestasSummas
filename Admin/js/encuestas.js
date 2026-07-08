@@ -178,6 +178,7 @@ async function openBuilder(encuestaId) {
 
     await cargarCampanias();
     poblarSelectCampanias(currentSurvey.campaniaId);
+    await cargarChecklistEncuestadores(currentSurvey.id);
 
     renderQuestions();
   } catch (err) {
@@ -212,10 +213,90 @@ async function saveSurvey() {
       await EncuestasAPI.publicar(currentSurvey.id);
     }
 
+    await guardarAsignacionesEncuestadores(currentSurvey.id);
+
     showToast("Encuesta guardada");
     closeBuilder();
   } catch (err) {
     showToast(err.message);
+  }
+}
+
+/* ---------------------------------------------------------------
+   ASIGNACIÓN DE ENCUESTADORES DESDE EL PROPIO CONSTRUCTOR
+   (necesario porque el Supervisor no tiene acceso a Usuarios)
+--------------------------------------------------------------- */
+let encuestadoresCache = [];
+let asignacionesOriginalesBuilder = new Map(); // AsesorId -> {AsignacionId, Estado}
+
+async function cargarChecklistEncuestadores(encuestaId) {
+  const contenedor = document.getElementById("builderEncuestadoresLista");
+  contenedor.innerHTML = `<p class="muted-text" style="font-size:0.8rem;">Cargando encuestadores…</p>`;
+  asignacionesOriginalesBuilder = new Map();
+
+  try {
+    if (encuestadoresCache.length === 0) {
+      encuestadoresCache = await AsignacionesAPI.listarEncuestadores();
+    }
+
+    const asignaciones = await AsignacionesAPI.porEncuesta(encuestaId);
+    asignaciones.forEach((a) => asignacionesOriginalesBuilder.set(a.AsesorId, a));
+
+    if (encuestadoresCache.length === 0) {
+      contenedor.innerHTML = `<p class="muted-text" style="font-size:0.8rem;">No hay encuestadores registrados todavía. Créalos desde "Usuarios".</p>`;
+      return;
+    }
+
+    contenedor.innerHTML = encuestadoresCache
+      .map((u) => {
+        const asignacion = asignacionesOriginalesBuilder.get(u.UsuarioId);
+        const marcada = !!asignacion;
+        const enCurso = asignacion && asignacion.Estado !== "Pendiente";
+        return `
+        <label class="checklist-item" title="${enCurso ? "Ya tiene entrevistas o actividad — al desmarcar se cierra la campaña" : ""}">
+          <input type="checkbox" data-encuestador-id="${u.UsuarioId}" ${marcada ? "checked" : ""}>
+          <span>${u.NombreCompleto}</span>
+          <span class="checklist-item-id">${u.Correo}${enCurso ? " · en curso" : ""}</span>
+        </label>`;
+      })
+      .join("");
+  } catch (err) {
+    contenedor.innerHTML = `<p class="muted-text" style="font-size:0.8rem;color:var(--danger)">${err.message}</p>`;
+  }
+}
+
+async function guardarAsignacionesEncuestadores(encuestaId) {
+  const checkboxes = document.querySelectorAll("#builderEncuestadoresLista input[data-encuestador-id]");
+  const nuevosAsesorIds = [];
+
+  for (const cb of checkboxes) {
+    const asesorId = Number(cb.dataset.encuestadorId);
+    const estabaMarcada = asignacionesOriginalesBuilder.has(asesorId);
+    const marcadaAhora = cb.checked;
+
+    if (marcadaAhora && !estabaMarcada) {
+      nuevosAsesorIds.push(asesorId);
+    } else if (!marcadaAhora && estabaMarcada) {
+      const asignacion = asignacionesOriginalesBuilder.get(asesorId);
+      try {
+        if (asignacion.Estado === "Pendiente") {
+          await AsignacionesAPI.eliminar(asignacion.AsignacionId);
+        } else {
+          // ya tiene actividad (EnCurso/Finalizada): no se borra, se cierra
+          await AsignacionesAPI.finalizar(asignacion.AsignacionId);
+        }
+      } catch (err) {
+        showToast(`No se pudo actualizar a un encuestador: ${err.message}`);
+      }
+    }
+  }
+
+  if (nuevosAsesorIds.length > 0) {
+    try {
+      await AsignacionesAPI.asignarMasivo({ encuestaId, asesorIds: nuevosAsesorIds });
+    } catch (err) {
+      showToast(`No se pudo asignar a algunos encuestadores: ${err.message}`);
+    }
   }
 }
 
@@ -267,6 +348,7 @@ function mapPreguntaFromApi(p) {
     title: p.TituloPregunta || "",
     required: !!p.Obligatoria,
     randomize: !!p.Aleatorizar,
+    requiereEvidencia: !!p.RequiereEvidencia,
     options: opciones.length ? opciones : ["Opción 1", "Opción 2"],
     maxChars: config.maxChars ?? 200,
     ratingStyle: config.ratingStyle ?? "estrellas",
@@ -294,6 +376,7 @@ function addQuestion(type = "corta") {
     ratingMax: 5,
     maxFileSizeMB: 10,
     allowedExtensions: "pdf,jpg,png",
+    requiereEvidencia: false,
     skipLogic: null,
   });
   renderQuestions();
@@ -339,6 +422,7 @@ function questionCardHTML(q, index, survey) {
       `
           : ""
       }
+      <label class="footer-check"><input type="checkbox" data-field="requiereEvidencia" ${q.requiereEvidencia ? "checked" : ""}> Requiere evidencia (foto, máx. 60MB)</label>
       <label class="footer-check"><input type="checkbox" data-toggle-skip ${q.skipLogic ? "checked" : ""}> Salto condicional (jalar respuesta de otra pregunta)</label>
     </div>
 

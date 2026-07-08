@@ -14,6 +14,7 @@ let indiceActual = 0;
 let historialVisitado = [];      // pila de índices para "Anterior" (soporta saltos no lineales)
 let respuestasMap = {};          // PreguntaId -> { preguntaId, valorTexto, opcionId, opcionesIds, valorNumero, valorFecha }
 let archivosParaSubir = {};      // PreguntaId -> File real (para preguntas tipo "archivo")
+let evidenciaParaSubir = {};     // PreguntaId -> File (foto de evidencia, independiente del tipo de pregunta)
 
 let geoOk = false;
 let audioOk = false;
@@ -243,9 +244,24 @@ function renderPreguntaActual() {
   document.getElementById("preguntaCard").innerHTML = `
     <h3 style="margin-bottom:16px;">${escapeHtml(pregunta.TituloPregunta)}${pregunta.Obligatoria ? ' <span style="color:var(--danger)">*</span>' : ""}</h3>
     ${cuerpoPregunta(pregunta, guardada)}
+    ${pregunta.RequiereEvidencia ? bloqueEvidencia(pregunta) : ""}
   `;
 
   bindInputsPregunta(pregunta);
+}
+
+function bloqueEvidencia(p) {
+  const yaAdjunta = evidenciaParaSubir[p.PreguntaId];
+  return `
+    <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--border-color);">
+      <label class="field-hint" style="display:block;margin-bottom:6px;font-weight:600;">
+        📎 Evidencia fotográfica requerida <span style="color:var(--danger)">*</span>
+      </label>
+      <input type="file" id="evidenciaInput" accept="image/*" style="width:100%;padding:10px;border:1.5px dashed var(--border-color);border-radius:8px;background:var(--bg-app);">
+      <div class="field-hint">Máximo 60MB.${yaAdjunta ? ` Archivo actual: ${yaAdjunta.name}` : ""}</div>
+      <div class="auth-error" id="evidenciaError"></div>
+    </div>
+  `;
 }
 
 function cuerpoPregunta(p, guardada) {
@@ -331,6 +347,31 @@ function bindInputsPregunta(p) {
     const el = document.getElementById("respuestaInput");
     if (el) actualizarRespuesta(p, { valorTexto: el.value });
   };
+
+  if (p.RequiereEvidencia) {
+    const evidenciaInput = document.getElementById("evidenciaInput");
+    if (evidenciaInput) {
+      evidenciaInput.addEventListener("change", (e) => {
+        const archivo = e.target.files[0];
+        const errorEl = document.getElementById("evidenciaError");
+        errorEl.classList.remove("show");
+
+        if (!archivo) {
+          delete evidenciaParaSubir[p.PreguntaId];
+          return;
+        }
+        const MAX_EVIDENCIA_BYTES = 60 * 1024 * 1024;
+        if (archivo.size > MAX_EVIDENCIA_BYTES) {
+          errorEl.textContent = "La foto pesa más de 60MB. Elige una más liviana.";
+          errorEl.classList.add("show");
+          e.target.value = "";
+          delete evidenciaParaSubir[p.PreguntaId];
+          return;
+        }
+        evidenciaParaSubir[p.PreguntaId] = archivo;
+      });
+    }
+  }
 
   if (["corta", "parrafo"].includes(p.Tipo)) {
     document.getElementById("respuestaInput").addEventListener("input", guardarTexto);
@@ -426,6 +467,9 @@ function actualizarRespuesta(pregunta, campos) {
    NAVEGACIÓN (con saltos condicionales)
 --------------------------------------------------------------- */
 function respuestaEsValida(pregunta) {
+  if (pregunta.RequiereEvidencia && !evidenciaParaSubir[pregunta.PreguntaId]) {
+    return false;
+  }
   if (!pregunta.Obligatoria) return true;
   const r = respuestasMap[pregunta.PreguntaId];
   if (!r) return false;
@@ -456,7 +500,11 @@ function irSiguienteOFinalizar() {
   const pregunta = preguntas[indiceActual];
 
   if (!respuestaEsValida(pregunta)) {
-    showToast("Esta pregunta es obligatoria.");
+    showToast(
+      pregunta.RequiereEvidencia && !evidenciaParaSubir[pregunta.PreguntaId]
+        ? "Esta pregunta requiere que subas una foto de evidencia."
+        : "Esta pregunta es obligatoria."
+    );
     return;
   }
 
@@ -526,6 +574,11 @@ async function finalizarEncuesta() {
     });
   });
 
+  Object.keys(evidenciaParaSubir).forEach((preguntaId) => {
+    formDataEnvio.append("archivos", evidenciaParaSubir[preguntaId], evidenciaParaSubir[preguntaId].name);
+    archivoPreguntaIds.push(preguntaId);
+  });
+
   const payload = {
     encuestaId,
     asignacionId,
@@ -575,6 +628,7 @@ function detenerAudioSolamente() {
 function encuestarOtraPersona() {
   respuestasMap = {};
   archivosParaSubir = {};
+  evidenciaParaSubir = {};
   indiceActual = 0;
   historialVisitado = [];
   nombreEncuestado = "";

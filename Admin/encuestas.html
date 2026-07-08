@@ -52,6 +52,10 @@
     </nav>
 
     <div class="sidebar-footer">
+      <div class="powered-by">
+        <span>Powered by: ALBA</span>
+        <img src="assets/alba-logo.png" alt="ALBA" class="powered-by-logo">
+      </div>
       <div class="admin-mini">
         <div class="admin-avatar" id="sidebarAvatar">--</div>
         <div>
@@ -132,6 +136,16 @@
             </div>
           </div>
           <button class="btn-secondary" id="btnCrearCampania" style="margin-top:0;">Crear campaña</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head"><h3 style="font-size:0.95rem;">Asignar a encuestadores</h3></div>
+          <div id="builderEncuestadoresLista" class="checklist-encuestas">
+            <p class="muted-text" style="font-size:0.8rem;">Cargando encuestadores…</p>
+          </div>
+          <p class="field-hint" style="margin-top:8px;">
+            Marca a quién quieres asignarle esta encuesta. Si desmarcas a alguien que ya tiene entrevistas registradas, se le cierra la campaña (no se borra su historial) — solo un Administrador/Supervisor puede hacer esto.
+          </p>
         </div>
 
         <div class="builder-layout">

@@ -52,6 +52,10 @@
     </nav>
 
     <div class="sidebar-footer">
+      <div class="powered-by">
+        <span>Powered by: ALBA</span>
+        <img src="assets/alba-logo.png" alt="ALBA" class="powered-by-logo">
+      </div>
       <div class="admin-mini">
         <div class="admin-avatar" id="sidebarAvatar">--</div>
         <div>
@@ -97,6 +101,9 @@
           <select id="respSurveyFilter" class="select-filter">
             <option value="">Todas las encuestas</option>
           </select>
+          <button class="btn-secondary" id="btnExportarExcel" style="margin-top:0;white-space:nowrap;">
+            ⬇ Descargar Excel
+          </button>
         </div>
 
         <div class="card table-card">
@@ -110,6 +117,7 @@
                 <th>Ubicación</th>
                 <th>Audio</th>
                 <th>Estado</th>
+                <th>Calificación</th>
                 <th></th>
               </tr>
             </thead>

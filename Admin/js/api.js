@@ -160,6 +160,8 @@ const AsignacionesAPI = {
   finalizar: (asignacionId) => apiFetch(`/asignaciones/${asignacionId}/finalizar`, { method: "PUT" }),
   asignarMasivo: (payload) => apiFetch("/asignaciones/masiva", { method: "POST", body: payload }),
   porUsuario: (usuarioId) => apiFetch(`/asignaciones/usuario/${usuarioId}`),
+  porEncuesta: (encuestaId) => apiFetch(`/asignaciones/encuesta/${encuestaId}`),
+  listarEncuestadores: () => apiFetch(`/asignaciones/encuestadores`),
   pendientesGlobal: () => apiFetch(`/asignaciones/pendientes`),
   eliminar: (asignacionId) => apiFetch(`/asignaciones/${asignacionId}`, { method: "DELETE" }),
 };
@@ -179,4 +181,45 @@ const EvidenciasAPI = {
   listar: (encuestaId) => apiFetch(`/evidencias${encuestaId ? `?encuestaId=${encuestaId}` : ""}`),
   detalle: (respuestaId) => apiFetch(`/evidencias/${respuestaId}`),
   eliminar: (respuestaId) => apiFetch(`/evidencias/${respuestaId}`, { method: "DELETE" }),
+  actualizarEstadoAuditoria: (respuestaId, estado) =>
+    apiFetch(`/evidencias/${respuestaId}/estado-auditoria`, { method: "PUT", body: { estado } }),
+  exportarExcel: (encuestaId) =>
+    descargarArchivoAutenticado(
+      `/evidencias/exportar${encuestaId ? `?encuestaId=${encuestaId}` : ""}`,
+      `encuestados_${Date.now()}.xlsx`
+    ),
 };
+
+/**
+ * Descarga un archivo que requiere el token JWT (por eso no se puede
+ * usar un <a href> normal — el navegador no manda el Authorization
+ * header en una navegación directa). Se trae como blob autenticado y
+ * se dispara la descarga con un link temporal.
+ */
+async function descargarArchivoAutenticado(path, nombreArchivo) {
+  const token = obtenerToken();
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!response.ok) {
+    let mensaje = `Error ${response.status}`;
+    try {
+      const data = await response.json();
+      mensaje = data.error || mensaje;
+    } catch {
+      /* respuesta sin JSON */
+    }
+    throw new Error(mensaje);
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}

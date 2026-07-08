@@ -165,6 +165,13 @@ svg { width: 20px; height: 20px; fill: currentColor; }
 
 .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; margin-top: 8px; }
 
+.powered-by {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 0 4px;
+}
+.powered-by span { color: #ffffff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.3px; }
+.powered-by-logo { height: 20px; width: auto; max-width: 70px; object-fit: contain; }
+
 .admin-mini { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
 .admin-mini strong { display: block; font-size: 0.85rem; }
 .admin-mini span { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
